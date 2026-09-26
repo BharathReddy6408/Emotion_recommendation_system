@@ -1,0 +1,370 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Voice Emotion Analysis • Emotion AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card-recorder {
+        background: #ffffff;
+        border-radius: 20px;
+        border: 1px solid #e2e8f0;
+    }
+    #recordBtn, #stopRecordBtn {
+        font-size: 1.1rem;
+        padding: 12px 28px;
+        font-weight: 700;
+        border-radius: 9999px;
+    }
+    .recording-wave {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        height: 40px;
+    }
+    .recording-wave.active {
+        display: flex;
+    }
+    .wave-bar {
+        width: 4px;
+        height: 10px;
+        background: #ef4444;
+        border-radius: 2px;
+        animation: waveAnim 1s ease-in-out infinite alternate;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; height: 18px; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; height: 30px; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; height: 22px; }
+    .wave-bar:nth-child(5) { animation-delay: 0.6s; height: 14px; }
+    @keyframes waveAnim {
+        0% { transform: scaleY(0.4); }
+        100% { transform: scaleY(1.3); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+                <h2 class="fw-bold mb-1">Acoustic Voice Emotion AI 🎙️</h2>
+                <p class="text-muted small mb-0">Record your voice or upload an audio file to classify emotional cadence and receive mood-enhancing recommendations.</p>
+            </div>
+            <a href="{% url 'voice_emotion:history' %}" class="btn btn-outline-secondary rounded-pill">
+                <i class="bi bi-clock-history me-1"></i> View History
+            </a>
+        </div>
+    </div>
+
+    <!-- Recording and File Upload Section -->
+    <div class="col-lg-7">
+        <div class="card card-recorder p-4 shadow-sm text-center mb-4">
+            <div class="my-3">
+                <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning rounded-circle mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-mic fs-1"></i>
+                </div>
+                <h4 class="fw-bold mb-1">Microphone Recording</h4>
+                <p class="text-muted small">Speak clearly for 3 to 5 seconds about how your day is going.</p>
+            </div>
+
+            <!-- Controls -->
+            <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-3">
+                <button id="recordBtn" class="btn btn-danger">
+                    🎙️ Start Recording
+                </button>
+                <button id="stopRecordBtn" class="btn btn-secondary" disabled>
+                    ⏹️ Stop Recording
+                </button>
+            </div>
+
+            <!-- Waveform Animation & Timer -->
+            <div class="recording-wave my-2" id="recordingIndicator">
+                <span class="text-danger fw-bold small me-2">● Recording Audio</span>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+            </div>
+
+            <!-- Playback -->
+            <div class="my-3">
+                <audio id="audioPlayback" controls style="display:none; width: 100%; max-width: 450px;" class="mx-auto"></audio>
+            </div>
+
+            <!-- Upload Recorded Audio Button -->
+            <div class="mb-3">
+                <button id="uploadRecordedBtn" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold shadow-sm" style="display:none;">
+                    ✨ Analyze Recorded Voice
+                </button>
+            </div>
+
+            <hr class="my-4">
+
+            <!-- Or Upload File Form -->
+            <div class="text-start">
+                <h6 class="fw-bold mb-2"><i class="bi bi-cloud-upload text-primary me-1"></i> Or Upload Any Audio File</h6>
+                <form method="post" enctype="multipart/form-data" id="uploadForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <input type="file" name="audio_file" id="audioFileInput" class="form-control" accept="audio/*,.wav,.mp3,.ogg,.m4a,.webm" required>
+                        <small class="text-muted">Supports .wav, .mp3, .m4a, .webm, .ogg (converted via FFmpeg)</small>
+                    </div>
+                    <button type="submit" class="btn btn-success fw-bold px-4 rounded-pill" id="analyzeBtn">
+                        <i class="bi bi-check2-circle me-1"></i> Analyze Uploaded File
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Panel -->
+    <div class="col-lg-5">
+        <div class="card card-custom p-4 mb-4 text-center">
+            <h5 class="fw-bold mb-3 border-bottom pb-2">Analysis Result</h5>
+
+            <!-- Placeholder (when not analyzed yet) -->
+            <div id="resultPlaceholder" class="text-muted py-4" {% if analyzed %}style="display:none;"{% endif %}>
+                <i class="bi bi-soundwave fs-1 opacity-50 mb-2 d-block"></i>
+                <p class="small mb-0">Record or upload an audio snippet to see real-time emotional classification.</p>
+            </div>
+
+            <!-- Live / Form Result Content -->
+            <div id="resultContent" {% if not analyzed %}style="display:none;"{% endif %}>
+                <div class="mb-3">
+                    <span id="emotionBadge" class="badge bg-warning text-dark fs-5 px-4 py-2 rounded-pill text-uppercase">
+                        {{ emotion|default:"Neutral" }}
+                    </span>
+                    <h3 id="confidenceText" class="fw-bold mt-2 text-dark mb-0">
+                        {{ confidence|default:"0" }}%
+                    </h3>
+                    <small class="text-muted">Acoustic Model Confidence</small>
+                </div>
+
+                <!-- Dynamic Insight / Caption -->
+                <div class="p-3 bg-light rounded-3 text-start mb-3 border">
+                    <p id="captionText" class="small mb-0 fst-italic text-dark">
+                        {{ caption|default:"Analysis complete." }}
+                    </p>
+                </div>
+
+                <!-- Voice Tip -->
+                <div class="p-3 rounded-3 text-start mb-3 border border-warning-subtle" style="background-color: #fffbeb;">
+                    <small class="fw-bold text-warning-emphasis d-block mb-1"><i class="bi bi-lightbulb me-1"></i> Acoustic Tip</small>
+                    <p id="tipText" class="small mb-0 text-dark">
+                        {{ tip|default:"Analyzing acoustic dynamics..." }}
+                    </p>
+                </div>
+
+                <!-- Probability breakdown -->
+                <div class="text-start mb-3">
+                    <h6 class="fw-bold small text-muted text-uppercase mb-2">Class Probabilities</h6>
+                    <div id="predictionBars" class="d-flex flex-column gap-2 small">
+                        {% for emo, score in all_predictions.items %}
+                        <div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-capitalize">{{ emo }}</span>
+                                <span>{{ score }}%</span>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-warning" role="progressbar" style="width: {{ score }}%;"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Spotify & Wellness Recommendations Card -->
+                <div id="recommendationCard" class="text-start p-3 rounded-3 border" style="background: #fdf2f8;">
+                    <h6 class="fw-bold text-danger mb-2">
+                        <i class="bi bi-stars me-1"></i> Recommended Soundtrack
+                    </h6>
+                    <p id="recMusicTitle" class="fw-semibold small mb-1">{{ recommendations.music.0.title }}</p>
+                    <p id="recMusicDesc" class="small text-muted mb-2">{{ recommendations.music.0.desc }}</p>
+                    <a id="recMusicLink" href="{{ recommendations.music.0.url|default:'https://open.spotify.com' }}" target="_blank" class="btn btn-success btn-sm rounded-pill mb-3">
+                        <i class="bi bi-spotify me-1"></i> Listen on Spotify
+                    </a>
+                    
+                    <h6 class="fw-bold text-primary mb-1 mt-2">
+                        <i class="bi bi-heart-pulse me-1"></i> Wellness Action
+                    </h6>
+                    <p id="recExercise" class="small text-muted mb-0">{{ recommendations.wellness.exercise }}: {{ recommendations.wellness.guide }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let mediaRecorder;
+let audioChunks = [];
+let recordedBlob = null;
+
+const recordBtn = document.getElementById('recordBtn');
+const stopRecordBtn = document.getElementById('stopRecordBtn');
+const audioPlayback = document.getElementById('audioPlayback');
+const uploadRecordedBtn = document.getElementById('uploadRecordedBtn');
+const recordingIndicator = document.getElementById('recordingIndicator');
+
+// Start Recording
+recordBtn.addEventListener('click', async () => {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        
+        let options = { mimeType: 'audio/webm' };
+        if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
+            options = { mimeType: 'audio/webm;codecs=opus' };
+        } else if (MediaRecorder.isTypeSupported('audio/ogg;codecs=opus')) {
+            options = { mimeType: 'audio/ogg;codecs=opus' };
+        } else if (MediaRecorder.isTypeSupported('audio/wav')) {
+            options = { mimeType: 'audio/wav' };
+        }
+        
+        mediaRecorder = new MediaRecorder(stream, options);
+        audioChunks = [];
+        
+        mediaRecorder.ondataavailable = (event) => {
+            if (event.data.size > 0) {
+                audioChunks.push(event.data);
+            }
+        };
+        
+        mediaRecorder.onstop = () => {
+            const mimeType = mediaRecorder.mimeType || 'audio/webm';
+            recordedBlob = new Blob(audioChunks, { type: mimeType });
+            
+            const audioUrl = URL.createObjectURL(recordedBlob);
+            audioPlayback.src = audioUrl;
+            audioPlayback.style.display = 'block';
+            uploadRecordedBtn.style.display = 'inline-block';
+            
+            stream.getTracks().forEach(track => track.stop());
+        };
+        
+        mediaRecorder.start();
+        recordBtn.disabled = true;
+        stopRecordBtn.disabled = false;
+        recordingIndicator.classList.add('active');
+        
+    } catch (err) {
+        alert('Microphone access denied or not available: ' + err.message);
+        console.error('Recording error:', err);
+    }
+});
+
+// Stop Recording
+stopRecordBtn.addEventListener('click', () => {
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        recordBtn.disabled = false;
+        stopRecordBtn.disabled = true;
+        recordingIndicator.classList.remove('active');
+    }
+});
+
+// Upload Recorded Audio via AJAX
+uploadRecordedBtn.addEventListener('click', async () => {
+    if (!recordedBlob) {
+        alert('Please record an audio snippet first.');
+        return;
+    }
+    
+    const formData = new FormData();
+    let extension = 'webm';
+    if (recordedBlob.type.includes('wav')) extension = 'wav';
+    else if (recordedBlob.type.includes('ogg')) extension = 'ogg';
+    else if (recordedBlob.type.includes('mp4') || recordedBlob.type.includes('m4a')) extension = 'm4a';
+    
+    formData.append('audio_file', recordedBlob, `recorded_audio.${extension}`);
+    formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+    
+    uploadRecordedBtn.disabled = true;
+    uploadRecordedBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Analyzing Voice AI...';
+    
+    document.getElementById('resultPlaceholder').innerHTML = '<div class="spinner-border text-warning my-3" role="status"></div><p class="small text-muted">Running 1D-CNN feature extraction...</p>';
+    document.getElementById('resultPlaceholder').style.display = 'block';
+    document.getElementById('resultContent').style.display = 'none';
+
+    try {
+        const response = await fetch("{% url 'voice_emotion:analyze_api' %}", {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok && result.success) {
+            document.getElementById('resultPlaceholder').style.display = 'none';
+            document.getElementById('resultContent').style.display = 'block';
+            
+            document.getElementById('emotionBadge').textContent = result.emotion;
+            document.getElementById('confidenceText').textContent = result.confidence + '%';
+            document.getElementById('captionText').textContent = result.caption;
+            document.getElementById('tipText').textContent = result.tip;
+            
+            // Render prediction bars
+            const bars = document.getElementById('predictionBars');
+            bars.innerHTML = '';
+            for (const [emo, val] of Object.entries(result.all_predictions || {})) {
+                bars.innerHTML += `
+                    <div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-capitalize">${emo}</span>
+                            <span>${val}%</span>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar bg-warning" role="progressbar" style="width: ${val}%;"></div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Recommendations
+            if (result.recommendations) {
+                const rec = result.recommendations;
+                if (rec.music && rec.music.length > 0) {
+                    document.getElementById('recMusicTitle').textContent = rec.music[0].title;
+                    document.getElementById('recMusicDesc').textContent = rec.music[0].desc;
+                    document.getElementById('recMusicLink').href = rec.music[0].url;
+                }
+                if (rec.wellness) {
+                    document.getElementById('recExercise').textContent = `${rec.wellness.exercise}: ${rec.wellness.guide}`;
+                }
+            }
+            
+        } else {
+            const errorMsg = result.message || 'Detection failed. Please speak clearly for at least 3 seconds.';
+            document.getElementById('resultPlaceholder').innerHTML = `
+                <div class="p-3 text-warning">
+                    <i class="bi bi-exclamation-triangle fs-1 d-block mb-2"></i>
+                    <p class="small fw-semibold mb-1 text-dark">${errorMsg}</p>
+                    <small class="text-muted">Tip: Speak closer to the microphone with normal expressive tone.</small>
+                </div>
+            `;
+            document.getElementById('resultPlaceholder').style.display = 'block';
+            document.getElementById('resultContent').style.display = 'none';
+        }
+    } catch (err) {
+        console.error('Upload error:', err);
+        document.getElementById('resultPlaceholder').innerHTML = `
+            <div class="p-3 text-danger">
+                <i class="bi bi-x-circle fs-1 d-block mb-2"></i>
+                <p class="small fw-semibold mb-0">${err.message || 'Network or server error occurred.'}</p>
+            </div>
+        `;
+        document.getElementById('resultPlaceholder').style.display = 'block';
+        document.getElementById('resultContent').style.display = 'none';
+    } finally {
+        uploadRecordedBtn.disabled = false;
+        uploadRecordedBtn.textContent = '✨ Analyze Recorded Voice';
+    }
+});
+</script>
+{% endblock %}

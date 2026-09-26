@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Emotion Recommendations • Emotion AI{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card card-custom p-4 border-0" style="background: linear-gradient(135deg, #312e81 0%, #4338ca 100%); color: white;">
+            <h2 class="fw-bold mb-1">Emotion-Driven Recommendation Suite 🎯</h2>
+            <p class="text-light opacity-75 mb-3">
+                Select an emotion state below to explore scientifically tailored music, psychological cognitive reframing, and wellness exercises.
+            </p>
+            <!-- Mood pills selector -->
+            <div class="d-flex flex-wrap gap-2">
+                {% for emo in available_emotions %}
+                <a href="?emotion={{ emo }}" class="btn btn-sm rounded-pill px-3 fw-bold {% if emo == selected_emotion %}btn-warning text-dark shadow{% else %}btn-outline-light{% endif %} text-capitalize">
+                    {{ emo }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Recommendation Details -->
+    <div class="col-lg-8">
+        <div class="card card-custom p-4 mb-4">
+            <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3">
+                <div>
+                    <h3 class="fw-bold mb-1 text-capitalize">{{ selected_emotion }} Recommendations</h3>
+                    <p class="text-muted small mb-0">{{ recommendations.mood_title }}</p>
+                </div>
+                <span class="badge {{ recommendations.badge_class }} fs-6 px-3 py-2 rounded-pill text-capitalize">
+                    {{ selected_emotion }}
+                </span>
+            </div>
+
+            <!-- Quote -->
+            <div class="p-3 mb-4 rounded-3 border-start border-4 border-primary" style="background-color: #f8fafc;">
+                <p class="fst-italic mb-0 fw-medium text-dark fs-5">{{ recommendations.quote }}</p>
+            </div>
+
+            <!-- Music & Playlists -->
+            <h5 class="fw-bold mb-3"><i class="bi bi-music-note-list text-primary me-2"></i> Curated Soundtracks & Audio</h5>
+            <div class="row g-3 mb-4">
+                {% for track in recommendations.music %}
+                <div class="col-md-6">
+                    <div class="card p-3 border rounded-3 bg-light h-100">
+                        <span class="badge bg-secondary mb-2 align-self-start">{{ track.genre }}</span>
+                        <h6 class="fw-bold mb-1">{{ track.title }}</h6>
+                        <p class="small text-muted mb-3">{{ track.desc }}</p>
+                        <a href="{{ track.url }}" target="_blank" class="btn btn-outline-success btn-sm rounded-pill mt-auto">
+                            <i class="bi bi-spotify me-1"></i> Open on Spotify
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Suggested Activities -->
+            <h5 class="fw-bold mb-3"><i class="bi bi-lightning-charge text-warning me-2"></i> High-Impact Activities</h5>
+            <div class="list-group mb-4">
+                {% for act in recommendations.activities %}
+                <div class="list-group-item list-group-item-action p-3 rounded-3 mb-2 border">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="fw-bold mb-1 text-primary">{{ act.name }}</h6>
+                    </div>
+                    <p class="small text-muted mb-0">{{ act.desc }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Wellness & Breathing Panel -->
+    <div class="col-lg-4">
+        <div class="card card-custom p-4 mb-4" style="background: #fdf4ff; border-color: #f0abfc;">
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-heart-pulse-fill text-danger me-2"></i> Guided Breathing & Reset</h5>
+            <div class="p-3 bg-white rounded-3 shadow-sm mb-3">
+                <h6 class="fw-bold text-primary mb-1">{{ recommendations.wellness.exercise }}</h6>
+                <p class="small text-muted mb-0">{{ recommendations.wellness.guide }}</p>
+            </div>
+            <!-- Interactive Breathing Circle -->
+            <div class="text-center my-3">
+                <div id="breathingBubble" class="d-inline-flex align-items-center justify-content-center rounded-circle text-white fw-bold shadow" style="width: 140px; height: 140px; background: linear-gradient(135deg, #a855f7, #6366f1); transition: transform 4s ease-in-out;">
+                    <span id="breathingText">Breathe In</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-custom p-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-lightbulb text-warning me-2"></i> Science Behind Recommendations</h6>
+            <p class="small text-muted">
+                Multimodal emotion analysis correlates acoustic pitch/energy and facial muscular micro-movements to determine sympathetic vs parasympathetic nervous system tone. Recommendations trigger targeted auditory and cognitive resets.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Simple calming breathing circle animation
+    const bubble = document.getElementById('breathingBubble');
+    const text = document.getElementById('breathingText');
+    let state = 0;
+    
+    function breatheCycle() {
+        if (state === 0) {
+            bubble.style.transform = 'scale(1.25)';
+            text.textContent = 'Inhale...';
+            state = 1;
+        } else if (state === 1) {
+            text.textContent = 'Hold...';
+            state = 2;
+        } else {
+            bubble.style.transform = 'scale(1.0)';
+            text.textContent = 'Exhale...';
+            state = 0;
+        }
+    }
+    setInterval(breatheCycle, 4000);
+</script>
+{% endblock %}

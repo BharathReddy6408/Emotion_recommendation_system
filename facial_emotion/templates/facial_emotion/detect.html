@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Facial Emotion Detection • Emotion AI{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+                <h2 class="fw-bold mb-1">Facial Emotion Analysis 📷</h2>
+                <p class="text-muted small mb-0">Use your webcam for real-time visual emotion recognition or upload a portrait photo.</p>
+            </div>
+            <a href="{% url 'facial_emotion:history' %}" class="btn btn-outline-secondary rounded-pill">
+                <i class="bi bi-clock-history me-1"></i> View History
+            </a>
+        </div>
+    </div>
+
+    <!-- Video Feed / Upload Section -->
+    <div class="col-lg-8">
+        <div class="card card-custom p-4 mb-4 text-center">
+            <div class="d-flex justify-content-center gap-2 mb-3">
+                <button id="startWebcamBtn" class="btn btn-primary rounded-pill px-4 fw-bold">
+                    <i class="bi bi-camera-video me-1"></i> Start Webcam
+                </button>
+                <button id="captureBtn" class="btn btn-success rounded-pill px-4 fw-bold" disabled>
+                    <i class="bi bi-camera me-1"></i> Capture & Analyze
+                </button>
+                <button id="stopWebcamBtn" class="btn btn-outline-danger rounded-pill px-3 fw-bold" disabled>
+                    <i class="bi bi-stop-circle me-1"></i> Stop
+                </button>
+            </div>
+
+            <!-- Video & Canvas Area -->
+            <div class="position-relative d-inline-block mx-auto rounded-4 overflow-hidden shadow-sm border bg-dark" style="max-width: 640px; min-height: 360px; width: 100%;">
+                <video id="videoElement" autoplay playsinline style="width: 100%; height: auto; transform: scaleX(-1); display: none;"></video>
+                <canvas id="canvasElement" style="display: none;"></canvas>
+                <div id="videoPlaceholder" class="d-flex flex-column align-items-center justify-content-center text-white py-5" style="min-height: 360px;">
+                    <i class="bi bi-camera-video-off fs-1 opacity-50 mb-2"></i>
+                    <p class="mb-0 text-white-50">Webcam inactive. Click "Start Webcam" above.</p>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <!-- Or Image Upload Form -->
+            <div class="row justify-content-center">
+                <div class="col-md-8 text-start">
+                    <label class="form-label fw-semibold"><i class="bi bi-upload me-1"></i> Or Upload a Face Photo (.jpg, .png)</label>
+                    <div class="input-group">
+                        <input type="file" id="imageFileInput" class="form-control" accept="image/*">
+                        <button id="uploadAnalyzeBtn" class="btn btn-gradient fw-bold">
+                            Analyze Upload
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Panel -->
+    <div class="col-lg-4">
+        <!-- Detection Status & Dominant Emotion -->
+        <div class="card card-custom p-4 mb-4 text-center">
+            <h5 class="fw-bold mb-3 border-bottom pb-2">Analysis Result</h5>
+            <div id="resultPlaceholder" class="text-muted py-4">
+                <i class="bi bi-emoji-smile fs-1 opacity-50 mb-2 d-block"></i>
+                <p class="small mb-0">Capture a frame or upload an image to see emotional breakdown</p>
+            </div>
+
+            <div id="resultContent" style="display: none;">
+                <div class="mb-3">
+                    <span id="emotionBadge" class="badge bg-primary fs-5 px-4 py-2 rounded-pill text-uppercase">Neutral</span>
+                    <h3 id="confidenceText" class="fw-bold mt-2 text-dark mb-0">0%</h3>
+                    <small class="text-muted">Model Confidence</small>
+                </div>
+
+                <div class="p-3 bg-light rounded-3 text-start mb-3 border">
+                    <p id="captionText" class="small mb-0 fst-italic text-dark">Analysis caption will appear here.</p>
+                </div>
+
+                <!-- Emotion probability bars -->
+                <div class="text-start">
+                    <h6 class="fw-bold small text-muted text-uppercase mb-2">Prediction Probabilities</h6>
+                    <div id="predictionBars" class="d-flex flex-column gap-2 small"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-time Recommendations preview -->
+        <div id="recommendationCard" class="card card-custom p-4" style="display: none;">
+            <h6 class="fw-bold text-primary mb-2"><i class="bi bi-stars me-1"></i> Quick Recommendation</h6>
+            <p id="recQuote" class="small fst-italic text-dark mb-2"></p>
+            <p id="recExercise" class="small fw-semibold text-danger mb-3"></p>
+            <a href="{% url 'user_dashboard:recommendations' %}" class="btn btn-outline-primary btn-sm rounded-pill w-100">
+                Full Recommendations Suite
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const video = document.getElementById('videoElement');
+    const canvas = document.getElementById('canvasElement');
+    const placeholder = document.getElementById('videoPlaceholder');
+    const startBtn = document.getElementById('startWebcamBtn');
+    const captureBtn = document.getElementById('captureBtn');
+    const stopBtn = document.getElementById('stopWebcamBtn');
+    const imageFileInput = document.getElementById('imageFileInput');
+    const uploadAnalyzeBtn = document.getElementById('uploadAnalyzeBtn');
+
+    let stream = null;
+
+    // Start Webcam
+    startBtn.addEventListener('click', async () => {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+            video.srcObject = stream;
+            video.style.display = 'block';
+            placeholder.style.display = 'none';
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            
+            video.onloadeddata = () => {
+                captureBtn.disabled = false;
+            };
+        } catch (err) {
+            alert('Cannot access camera: ' + err.message);
+        }
+    });
+
+    // Stop Webcam
+    stopBtn.addEventListener('click', () => {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            video.style.display = 'none';
+            placeholder.style.display = 'flex';
+            startBtn.disabled = false;
+            captureBtn.disabled = true;
+            stopBtn.disabled = true;
+        }
+    });
+
+    // Capture Frame & Analyze
+    captureBtn.addEventListener('click', async () => {
+        if (!video.videoWidth || video.videoWidth === 0) {
+            alert('Please wait a moment for the camera feed to stabilize.');
+            return;
+        }
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        const ctx = canvas.getContext('2d');
+        // Capture direct frame
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        const base64Data = canvas.toDataURL('image/jpeg', 0.90);
+        sendImageForAnalysis({ image_data: base64Data });
+    });
+
+    // Upload image analyze
+    uploadAnalyzeBtn.addEventListener('click', () => {
+        const file = imageFileInput.files[0];
+        if (!file) {
+            alert('Please select an image file first.');
+            return;
+        }
+        const formData = new FormData();
+        formData.append('image_file', file);
+        sendImageForAnalysis(formData, true);
+    });
+
+    async function sendImageForAnalysis(payload, isFormData = false) {
+        document.getElementById('resultPlaceholder').innerHTML = '<div class="spinner-border text-primary my-3" role="status"></div><p class="small text-muted">Detecting face & analyzing expression...</p>';
+        document.getElementById('resultPlaceholder').style.display = 'block';
+        document.getElementById('resultContent').style.display = 'none';
+        document.getElementById('recommendationCard').style.display = 'none';
+
+        try {
+            let options = {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            };
+
+            if (isFormData) {
+                options.body = payload;
+            } else {
+                const fd = new FormData();
+                for (const key in payload) {
+                    fd.append(key, payload[key]);
+                }
+                options.body = fd;
+            }
+
+            const response = await fetch("{% url 'facial_emotion:detect_api' %}", options);
+            const res = await response.json();
+
+            if (res.success) {
+                document.getElementById('resultPlaceholder').style.display = 'none';
+                document.getElementById('resultContent').style.display = 'block';
+
+                document.getElementById('emotionBadge').textContent = res.emotion;
+                document.getElementById('confidenceText').textContent = res.confidence + '%';
+                document.getElementById('captionText').textContent = res.caption;
+
+                // Render prediction bars
+                const barsContainer = document.getElementById('predictionBars');
+                barsContainer.innerHTML = '';
+                for (const [emo, val] of Object.entries(res.all_predictions || {})) {
+                    barsContainer.innerHTML += `
+                        <div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-capitalize">${emo}</span>
+                                <span>${val}%</span>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-primary" role="progressbar" style="width: ${val}%;"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (res.recommendations) {
+                    document.getElementById('recommendationCard').style.display = 'block';
+                    document.getElementById('recQuote').textContent = res.recommendations.quote || '';
+                    document.getElementById('recExercise').textContent = 'Wellness Exercise: ' + (res.recommendations.exercise || '');
+                }
+
+            } else {
+                const msg = res.message || 'Detection failed. Please face the camera with good lighting.';
+                document.getElementById('resultPlaceholder').innerHTML = `
+                    <div class="p-3 text-warning">
+                        <i class="bi bi-exclamation-triangle fs-1 d-block mb-2"></i>
+                        <p class="small fw-semibold mb-0">${msg}</p>
+                    </div>
+                `;
+            }
+        } catch (e) {
+            console.error(e);
+            document.getElementById('resultPlaceholder').innerHTML = '<p class="text-danger small">Network or Server error occurred. Please try again.</p>';
+        }
+    }
+</script>
+{% endblock %}

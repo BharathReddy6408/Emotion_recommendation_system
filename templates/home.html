@@ -1,0 +1,535 @@
+{% extends "base.html" %}
+{% block title %}Emotion AI • Multimodal Emotion Recognition & Recommendation System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        padding: 5rem 0 4rem;
+        background: radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.15) 0%, rgba(248, 250, 252, 0) 50%),
+                    radial-gradient(circle at 10% 80%, rgba(236, 72, 153, 0.1) 0%, rgba(248, 250, 252, 0) 50%);
+    }
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 1rem;
+        border-radius: 9999px;
+        background: #e0e7ff;
+        color: #4338ca;
+        font-weight: 700;
+        font-size: 0.85rem;
+        margin-bottom: 1.5rem;
+    }
+    .hero-title {
+        font-size: 3.25rem;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        color: #0f172a;
+    }
+    .hero-title span {
+        background: linear-gradient(135deg, #4f46e5 0%, #ec4899 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .hero-subtitle {
+        font-size: 1.2rem;
+        color: #475569;
+        line-height: 1.6;
+        max-width: 620px;
+    }
+    .feature-card {
+        padding: 2rem;
+        border-radius: 20px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        height: 100%;
+    }
+    .feature-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+        border-color: #cbd5e1;
+    }
+    .feature-icon-wrapper {
+        width: 58px;
+        height: 58px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        margin-bottom: 1.25rem;
+    }
+    .pill-selector-btn {
+        padding: 0.6rem 1.4rem;
+        border-radius: 9999px;
+        font-weight: 600;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    .pill-selector-btn:hover, .pill-selector-btn.active {
+        background: #4f46e5;
+        color: #ffffff;
+        border-color: #4f46e5;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+    .step-number {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: #4f46e5;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        margin-bottom: 1rem;
+    }
+    .interactive-card {
+        border-radius: 24px;
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+        color: #ffffff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- HERO SECTION -->
+<section class="hero-section">
+    <div class="row align-items-center g-5">
+        <div class="col-lg-7">
+            <div class="hero-badge">
+                <i class="bi bi-cpu-fill"></i> Multimodal AI Assistant • Speech & Vision
+            </div>
+            <h1 class="hero-title mb-3">
+                Decode Human Emotion with <span>Intelligent AI</span> & Instant Recommendations
+            </h1>
+            <p class="hero-subtitle mb-4">
+                State-of-the-art multimodal emotion intelligence. Analyze vocal resonance with 193-feature 1D-CNN deep learning or facial micro-expressions with computer vision, then receive immediate, scientifically curated Spotify soundtracks, cognitive guidance, and wellness routines.
+            </p>
+
+            <div class="d-flex flex-wrap gap-3 mb-4">
+                <a href="{% url 'voice_emotion:analyze' %}" class="btn btn-primary btn-lg rounded-pill px-4 fw-bold shadow-sm d-flex align-items-center gap-2">
+                    <i class="bi bi-mic fs-5"></i> Analyze Voice Emotion
+                </a>
+                <a href="{% url 'facial_emotion:detect' %}" class="btn btn-outline-dark btn-lg rounded-pill px-4 fw-bold shadow-sm d-flex align-items-center gap-2">
+                    <i class="bi bi-camera-video fs-5"></i> Detect Facial Emotion
+                </a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'user_dashboard:dashboard' %}" class="btn btn-light btn-lg rounded-pill px-4 fw-bold border">
+                    <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                </a>
+                {% else %}
+                <a href="{% url 'user_dashboard:register' %}" class="btn btn-success btn-lg rounded-pill px-4 fw-bold shadow-sm">
+                    <i class="bi bi-arrow-right me-1"></i> Get Started Free
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="d-flex align-items-center gap-4 text-muted small fw-semibold">
+                <div><i class="bi bi-check-circle-fill text-success me-1"></i> 100% Client-Side Privacy</div>
+                <div><i class="bi bi-check-circle-fill text-success me-1"></i> 1D-CNN + DeepFace Models</div>
+                <div><i class="bi bi-check-circle-fill text-success me-1"></i> Zero-Config Setup</div>
+            </div>
+        </div>
+
+        <!-- Hero Interactive Preview Card -->
+        <div class="col-lg-5">
+            <div class="interactive-card p-4 p-md-5 shadow-lg position-relative overflow-hidden">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-danger rounded-pill px-3 py-1">● Live AI Pulse</span>
+                    <small class="text-indigo-200">Multimodal Fusion</small>
+                </div>
+                <div class="text-center py-3">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-white bg-opacity-10 rounded-circle mb-3" style="width: 90px; height: 90px;">
+                        <i class="bi bi-soundwave fs-1 text-warning"></i>
+                    </div>
+                    <h4 class="fw-bold mb-1">Emotion Analysis & Recommendations</h4>
+                    <p class="text-indigo-200 small mb-3">Acoustic Pitch: 220Hz • Confidence: 94.2%</p>
+                </div>
+
+                <!-- Mini Progress Preview -->
+                <div class="bg-black bg-opacity-25 p-3 rounded-4 mb-3">
+                    <div class="d-flex justify-content-between small text-white-50 mb-1">
+                        <span>Joyful Valence (Happy)</span>
+                        <span class="text-white fw-bold">92%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-success progress-bar-striped progress-bar-animated" role="progressbar" style="width: 92%"></div>
+                    </div>
+                </div>
+
+                <div class="bg-white bg-opacity-10 p-3 rounded-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="bi bi-spotify fs-3 text-success"></i>
+                        <div class="flex-grow-1">
+                            <span class="small d-block text-white-50">Mood Playlist Suggested</span>
+                            <span class="fw-bold small text-white">Feel-Good Indie & Pop Vibes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- INTERACTIVE RECOMMENDATION SIMULATOR -->
+<section class="py-5">
+    <div class="text-center max-w-2xl mx-auto mb-4">
+        <h2 class="fw-bold">Interactive Recommendation Engine</h2>
+        <p class="text-muted">
+            Click any emotion below to test how our AI system dynamically adapts soundtracks, psychological advice, and wellness exercises.
+        </p>
+
+        <!-- Pills for selection -->
+        <div class="d-flex flex-wrap justify-content-center gap-2 my-3" id="pillContainer">
+            <button class="pill-selector-btn active" data-emotion="happy">😄 Happy</button>
+            <button class="pill-selector-btn" data-emotion="neutral">😐 Neutral (Focused)</button>
+            <button class="pill-selector-btn" data-emotion="sad">😔 Sad</button>
+            <button class="pill-selector-btn" data-emotion="angry">😡 High Stress / Anger</button>
+            <button class="pill-selector-btn" data-emotion="fear">😨 Anxiety / Fear</button>
+            <button class="pill-selector-btn" data-emotion="calm">🌿 Calm / Serene</button>
+        </div>
+    </div>
+
+    <!-- Live Simulation Preview Display -->
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card card-custom p-4 p-md-5" id="simulationCard">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 border-bottom pb-3">
+                    <div>
+                        <span class="badge bg-success fs-6 px-3 py-2 rounded-pill text-capitalize" id="simBadge">Happy</span>
+                        <h4 class="fw-bold mt-2 mb-0" id="simTitle">Joyful & Energized</h4>
+                    </div>
+                    <a href="{% url 'user_dashboard:recommendations' %}" class="btn btn-outline-primary btn-sm rounded-pill fw-bold">
+                        View Complete Catalog <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <!-- Quote Box -->
+                <div class="p-3 mb-4 rounded-3 border-start border-4 border-primary" style="background-color: #f1f5f9;">
+                    <p class="fst-italic mb-0 fw-semibold text-dark fs-5" id="simQuote">
+                        “Happiness is not something readymade. It comes from your own actions.” – Dalai Lama
+                    </p>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Music Recommendation -->
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-4 border bg-light h-100">
+                            <h6 class="fw-bold text-primary mb-3">
+                                <i class="bi bi-spotify text-success me-2"></i> Targeted Soundtrack
+                            </h6>
+                            <h5 class="fw-bold mb-1" id="simMusicTitle">Feel-Good Pop & Indie Vibes</h5>
+                            <p class="small text-muted mb-3" id="simMusicDesc">High-energy tunes to celebrate your joyful mood!</p>
+                            <a id="simMusicLink" href="https://open.spotify.com/playlist/37i9dQZF1DXdPec7aLTmlC" target="_blank" class="btn btn-success btn-sm rounded-pill px-3">
+                                <i class="bi bi-play-circle me-1"></i> Open in Spotify
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Wellness / Somatic Reset -->
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-4 border h-100" style="background: #fdf2f8;">
+                            <h6 class="fw-bold text-danger mb-3">
+                                <i class="bi bi-heart-pulse me-2"></i> Guided Wellness & Bio-Reset
+                            </h6>
+                            <h6 class="fw-bold mb-1" id="simExercise">Gratitude Journaling</h6>
+                            <p class="small text-muted mb-0" id="simExerciseGuide">
+                                Jot down 3 specific things you are grateful for right now to cement this positive state.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CORE PILLARS SECTION -->
+<section class="py-5">
+    <div class="text-center mb-5">
+        <span class="text-uppercase fw-bold text-primary small">Cutting-Edge Multimodal Architecture</span>
+        <h2 class="fw-bold mt-1">Four Pillars of Emotion Intelligence</h2>
+    </div>
+
+    <div class="row g-4">
+        <!-- Pillar 1: Voice AI -->
+        <div class="col-md-6 col-lg-3">
+            <div class="feature-card">
+                <div class="feature-icon-wrapper bg-warning bg-opacity-10 text-warning">
+                    <i class="bi bi-mic"></i>
+                </div>
+                <h5 class="fw-bold mb-2">1D-CNN Voice Model</h5>
+                <p class="text-muted small mb-0">
+                    Extracts 193 acoustic features (MFCC, Chroma, Mel Spectrogram, Spectral Contrast, Tonnetz) with 22,050Hz Librosa signal processing and neural inference.
+                </p>
+            </div>
+        </div>
+
+        <!-- Pillar 2: Facial Vision AI -->
+        <div class="col-md-6 col-lg-3">
+            <div class="feature-card">
+                <div class="feature-icon-wrapper bg-info bg-opacity-10 text-info">
+                    <i class="bi bi-camera-video"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Facial Expression AI</h5>
+                <p class="text-muted small mb-0">
+                    Real-time webcam computer vision powered by DeepFace and OpenCV. Detects micro-facial tension and classifies 7 core emotional expressions.
+                </p>
+            </div>
+        </div>
+
+        <!-- Pillar 3: Adaptive Music Therapy -->
+        <div class="col-md-6 col-lg-3">
+            <div class="feature-card">
+                <div class="feature-icon-wrapper bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-music-note-beamed"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Spotify Curation</h5>
+                <p class="text-muted small mb-0">
+                    Maps emotional valence and arousal to specific acoustic frequencies—from theta wave calming soundscapes to dopamine-boosting indie pop.
+                </p>
+            </div>
+        </div>
+
+        <!-- Pillar 4: Guided Bio-Reset -->
+        <div class="col-md-6 col-lg-3">
+            <div class="feature-card">
+                <div class="feature-icon-wrapper bg-danger bg-opacity-10 text-danger">
+                    <i class="bi bi-heart-pulse"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Breathing & Mind Reset</h5>
+                <p class="text-muted small mb-0">
+                    Interactive somatic guidance including Box Breathing (Navy SEALs), the Physiological Sigh (Huberman Reset), and cognitive reframing.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HOW TO USE / STEP BY STEP -->
+<section class="py-5 bg-white rounded-4 p-4 p-md-5 my-4 border">
+    <div class="text-center mb-5">
+        <span class="text-uppercase fw-bold text-primary small">User Guide</span>
+        <h2 class="fw-bold mt-1">How to Use the System in 3 Simple Steps</h2>
+        <p class="text-muted">No complicated setup required—start analyzing in under 30 seconds.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="p-3 text-center">
+                <div class="step-number mx-auto">1</div>
+                <h5 class="fw-bold mb-2">Choose Your Input Modality</h5>
+                <p class="text-muted small">
+                    Head to <a href="{% url 'voice_emotion:analyze' %}">Voice Emotion</a> to record a short 3-5 second speech snippet, or <a href="{% url 'facial_emotion:detect' %}">Facial Emotion</a> to use your webcam.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 text-center">
+                <div class="step-number mx-auto">2</div>
+                <h5 class="fw-bold mb-2">Instant Deep Learning Analysis</h5>
+                <p class="text-muted small">
+                    The audio is normalized via FFmpeg and processed with our 1D-CNN, or the video frame is decoded via OpenCV and classified with DeepFace in real time.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 text-center">
+                <div class="step-number mx-auto">3</div>
+                <h5 class="fw-bold mb-2">Receive Smart Recommendations</h5>
+                <p class="text-muted small">
+                    View your confidence scores, dynamic psychological caption, recommended Spotify music, wellness exercises, and historical mood distribution charts.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="{% url 'voice_emotion:analyze' %}" class="btn btn-gradient btn-lg rounded-pill px-5 fw-bold shadow">
+            Launch Voice Emotion Analyzer <i class="bi bi-mic ms-1"></i>
+        </a>
+    </div>
+</section>
+
+<!-- FAQ SECTION -->
+<section class="py-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Frequently Asked Questions</h2>
+        <p class="text-muted">Everything you need to know about the system.</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="accordion shadow-sm rounded-4 overflow-hidden" id="faqAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                            How does the Voice Emotion AI work?
+                        </button>
+                    </h2>
+                    <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted small">
+                            Audio files or live microphone recordings are transcoded into standardized 22,050 Hz mono signals. Librosa extracts 193 acoustic features comprising 40 Mel-Frequency Cepstral Coefficients (MFCC), 12 Chroma frequencies, 128 Mel-spectrogram bins, 7 Spectral Contrast bands, and 6 Tonnetz chords. A 1D Convolutional Neural Network (1D-CNN) classifies these features into six core emotional classes with high confidence.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                            How is Facial Emotion classified?
+                        </button>
+                    </h2>
+                    <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted small">
+                            Facial analysis utilizes OpenCV to decode frames and DeepFace with convolutional neural network architectures to detect facial landmarks (brows, lips, eye widening, cheek movement). It predicts probabilities across 7 distinct emotional expressions.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                            Is my microphone or camera recording private?
+                        </button>
+                    </h2>
+                    <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted small">
+                            Yes. The analysis executes on your local machine server. No voice clips or video frames are transmitted to external servers or third-party cloud services.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                            How are the recommendations chosen?
+                        </button>
+                    </h2>
+                    <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted small">
+                            Recommendations are grounded in cognitive behavioral psychology and music therapy research. When high arousal states (like anger or fear) are detected, parasympathetic calming techniques (such as the 4-7-8 breathing method and theta-wave soundscapes) are triggered. When low arousal or sad states occur, uplifting soundtracks and gentle physical movement are suggested.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CALL TO ACTION BANNER -->
+<section class="py-5 text-center">
+    <div class="card card-custom p-5 border-0 shadow-lg text-white" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);">
+        <h2 class="fw-bold mb-2">Ready to Enhance Your Virtual Experience?</h2>
+        <p class="text-indigo-200 mb-4 max-w-xl mx-auto">
+            Experience real-time multimodal emotion recognition and personalized wellness recommendations today.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{% url 'voice_emotion:analyze' %}" class="btn btn-warning btn-lg rounded-pill px-4 fw-bold shadow">
+                <i class="bi bi-mic me-1"></i> Start Voice Analysis
+            </a>
+            <a href="{% url 'facial_emotion:detect' %}" class="btn btn-outline-light btn-lg rounded-pill px-4 fw-bold">
+                <i class="bi bi-camera-video me-1"></i> Start Facial Detection
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Live simulation dictionary matching backend
+    const simData = {
+        'happy': {
+            title: 'Joyful & Energized',
+            badgeClass: 'bg-success',
+            quote: '“Happiness is not something readymade. It comes from your own actions.” – Dalai Lama',
+            musicTitle: 'Feel-Good Pop & Indie Vibes',
+            musicDesc: 'High-energy tunes to celebrate your joyful mood!',
+            musicUrl: 'https://open.spotify.com/playlist/37i9dQZF1DXdPec7aLTmlC',
+            exercise: 'Gratitude Journaling',
+            guide: 'Jot down 3 specific things you are grateful for right now to cement this positive state.'
+        },
+        'neutral': {
+            title: 'Centered & Productive',
+            badgeClass: 'bg-dark',
+            quote: '“Calmness of mind is one of the beautiful jewels of wisdom.” – James Allen',
+            musicTitle: 'Deep Focus Lo-Fi Coding & Study',
+            musicDesc: 'Ideal background frequency for concentration and flow state.',
+            musicUrl: 'https://open.spotify.com/playlist/37i9dQZF1DX8Uebhn9wzrS',
+            exercise: 'Box Breathing (Navy SEAL Method)',
+            guide: 'Inhale 4s, Hold 4s, Exhale 4s, Hold empty 4s. Repeat 4 cycles to lock in razor-sharp focus.'
+        },
+        'sad': {
+            title: 'Gentle Care & Upliftment',
+            badgeClass: 'bg-primary',
+            quote: '“Even the darkest night will end and the sun will rise.” – Victor Hugo',
+            musicTitle: 'Peaceful Piano & Healing Strings',
+            musicDesc: 'Soothing acoustic frequencies to ease the soul.',
+            musicUrl: 'https://open.spotify.com/playlist/37i9dQZF1DX4sWSpwq3LiO',
+            exercise: 'Gentle 4-4-4 Grounding Breath',
+            guide: 'Inhale comfort for 4 seconds, hold gently for 4 seconds, exhale tension for 4 seconds.'
+        },
+        'angry': {
+            title: 'Soothing Reset & Calming',
+            badgeClass: 'bg-danger',
+            quote: '“For every minute you remain angry, you give up sixty seconds of peace of mind.” – Ralph Waldo Emerson',
+            musicTitle: 'Ambient Ocean & Rain Waves',
+            musicDesc: 'Calming soundscapes that naturally reduce heart rate.',
+            musicUrl: 'https://open.spotify.com/playlist/37i9dQZF1DX4PP3DA4J0N8',
+            exercise: 'Physiological Sigh (Huberman Reset)',
+            guide: 'Take two quick deep inhales through your nose, followed by a long, slow exhale through your mouth.'
+        },
+        'fear': {
+            title: 'Grounding & Reassurance',
+            badgeClass: 'bg-warning text-dark',
+            quote: '“You don’t have to control your thoughts. You just have to stop letting them control you.” – Dan Millman',
+            musicTitle: 'Calm Lo-Fi Beats',
+            musicDesc: 'Steady, reassuring beats that bring comfort.',
+            musicUrl: 'https://open.spotify.com/playlist/37i9dQZF1DXdLEN7aqioXM',
+            exercise: '4-7-8 Nervous System Relaxer',
+            guide: 'Inhale quietly through nose for 4s, hold breath for 7s, exhale completely through mouth for 8s.'
+        },
+        'calm': {
+            title: 'Tranquil & Serene',
+            badgeClass: 'bg-success',
+            quote: '“Peace comes from within. Do not seek it without.” – Buddha',
+            musicTitle: 'Sleep & Serenity Soundscapes',
+            musicDesc: 'Dreamy tones to prolong your state of inner tranquility.',
+            musicUrl: 'https://open.spotify.com/playlist/37i9dQZF1DWZd79rJ6a7lp',
+            exercise: 'Mindful Body Scan',
+            guide: 'Close your eyes and slowly scan from your toes to the crown of your head, savoring total relaxation.'
+        }
+    };
+
+    const buttons = document.querySelectorAll('.pill-selector-btn');
+    buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            const emo = btn.getAttribute('data-emotion');
+            const data = simData[emo];
+            if (data) {
+                const badge = document.getElementById('simBadge');
+                badge.textContent = emo;
+                badge.className = `badge ${data.badgeClass} fs-6 px-3 py-2 rounded-pill text-capitalize`;
+                
+                document.getElementById('simTitle').textContent = data.title;
+                document.getElementById('simQuote').textContent = data.quote;
+                document.getElementById('simMusicTitle').textContent = data.musicTitle;
+                document.getElementById('simMusicDesc').textContent = data.musicDesc;
+                document.getElementById('simMusicLink').href = data.musicUrl;
+                document.getElementById('simExercise').textContent = data.exercise;
+                document.getElementById('simExerciseGuide').textContent = data.guide;
+            }
+        });
+    });
+</script>
+{% endblock %}

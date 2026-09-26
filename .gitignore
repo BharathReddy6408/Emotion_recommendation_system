@@ -1,0 +1,107 @@
+# ==========================================
+# Python & Bytecode Cache
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ==========================================
+# Virtual Environments
+# ==========================================
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# ==========================================
+# Django & Local Database
+# ==========================================
+*.sqlite3
+*.sqlite3-journal
+db.sqlite3
+staticfiles/
+
+# ==========================================
+# Media & User Uploads (Ignore uploaded content, keep directory structure)
+# ==========================================
+media/*
+!media/.gitkeep
+media/facial_captures/*
+!media/facial_captures/.gitkeep
+media/voice_uploads/*
+!media/voice_uploads/.gitkeep
+media/voice_samples/*
+!media/voice_samples/.gitkeep
+
+# ==========================================
+# Temporary Audio Transcoding & Processing Files
+# ==========================================
+*_converted.wav
+*_temp.wav
+*.tmp
+
+# ==========================================
+# Installers & Large Binaries
+# ==========================================
+major_project/*.exe
+major_project/*.msi
+*.exe
+*.msi
+
+# ==========================================
+# Environment Variables & Secrets
+# ==========================================
+.env
+.env.*
+*.env
+local_settings.py
+
+# ==========================================
+# Logs
+# ==========================================
+*.log
+debug_errors.log
+voice_emotion/debug_errors.log
+
+# ==========================================
+# IDEs & Text Editors
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# ==========================================
+# Operating System Files
+# ==========================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/

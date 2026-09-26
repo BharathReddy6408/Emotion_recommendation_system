@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Voice Analysis History • Emotion AI{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Voice Emotion History 🎙️</h2>
+                <p class="text-muted small mb-0">Record of acoustic emotion analyses</p>
+            </div>
+            <div>
+                <a href="{% url 'voice_emotion:analyze' %}" class="btn btn-warning rounded-pill fw-bold me-2">
+                    <i class="bi bi-mic me-1"></i> New Recording
+                </a>
+                <a href="{% url 'user_dashboard:dashboard' %}" class="btn btn-secondary rounded-pill">Back to Dashboard</a>
+            </div>
+        </div>
+        
+        <div class="card card-custom p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Detected Emotion</th>
+                            <th>Confidence</th>
+                            <th>Duration</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for analysis in analyses %}
+                        <tr>
+                            <td>{{ analysis.analyzed_at|date:"Y-m-d H:i:s" }}</td>
+                            <td>
+                                <span class="badge bg-warning text-dark text-uppercase">{{ analysis.detected_emotion }}</span>
+                            </td>
+                            <td>{{ analysis.confidence_score|floatformat:1 }}%</td>
+                            <td>{{ analysis.audio_duration|floatformat:1 }}s</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">
+                                No voice analyses recorded yet. <a href="{% url 'voice_emotion:analyze' %}">Start recording</a>.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
